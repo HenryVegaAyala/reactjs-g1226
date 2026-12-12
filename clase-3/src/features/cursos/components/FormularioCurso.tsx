@@ -2,19 +2,14 @@ import { Card, Form, Input, InputNumber, Select } from "antd";
 
 import { BottonConfirmar } from "@/shared/components/BottonConfirmar.tsx";
 
-import type { Curso, Nivel } from "../type.ts";
+import { NIVELES } from "../data.ts";
+import type { CursoFormValues } from "../type.ts";
 
-export type CursoFormValues = Omit<Curso, "id" | "favorito">;
+export type { CursoFormValues };
 
 interface FormularioCursoProps {
     onGuardar: (values: CursoFormValues) => void;
 }
-
-const NIVELES: { value: Nivel; label: string }[] = [
-    { value: "basico", label: "Básico" },
-    { value: "intermedio", label: "Intermedio" },
-    { value: "avanzado", label: "Avanzado" },
-];
 
 export function FormularioCurso({ onGuardar }: FormularioCursoProps) {
     const [form] = Form.useForm<CursoFormValues>();

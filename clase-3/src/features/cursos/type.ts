@@ -17,3 +17,6 @@ export interface CursoRemoto {
     carga: string;
     idiomas: string[];
 }
+
+/** Campos que se llenan en un formulario de curso. */
+export type CursoFormValues = Omit<Curso, "id" | "favorito">;

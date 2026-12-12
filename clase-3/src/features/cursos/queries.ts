@@ -1,6 +1,7 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 
 import { listarCursos, obtenerCurso } from "@/features/cursos/api/coursera.ts";
+import { listarMisCursos } from "@/features/cursos/api/cursosLocal.ts";
 
 export const POR_PAGINA = 8;
 
@@ -29,3 +30,9 @@ export function cursoQueryOptions(id: string) {
         queryFn: ({ signal }) => obtenerCurso(id, signal),
     });
 }
+
+// Clave aparte de `cursosKeys` para que al invalidar no se recargue el catálogo de Coursera
+export const misCursosQueryOptions = queryOptions({
+    queryKey: ["mis-cursos"],
+    queryFn: listarMisCursos,
+});
