@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Alert, Button, Col, Empty, Pagination, Row, Spin } from "antd";
+import { Alert, Button, Col, Empty, Pagination, Row, Skeleton, Spin } from "antd";
 import { Link, useSearchParams } from "react-router";
 
 import { TarjetaCursoRemoto } from "@/features/cursos/components/TarjetaCursoRemoto.tsx";
@@ -9,7 +9,7 @@ export function ExplorarPage() {
     // La página vive en la URL para conservarla al volver del detalle
     const [searchParams, setSearchParams] = useSearchParams();
     const pagina = Number(searchParams.get("pagina")) || 1;
-    const { data, error, isFetching, refetch } = useQuery(cursosQueryOptions(pagina));
+    const { data, error, isPending, isFetching, refetch } = useQuery(cursosQueryOptions(pagina));
 
     return (
         <div className="stack">
@@ -24,7 +24,11 @@ export function ExplorarPage() {
                 />
             )}
 
-            <Spin spinning={isFetching}>
+            {/* Primera carga: todavía no hay datos que mostrar */}
+            {isPending && <Skeleton active paragraph={{ rows: 8 }} />}
+
+            {/* Ya hay datos y se están actualizando (p. ej. al cambiar de página) */}
+            <Spin spinning={isFetching && !isPending}>
                 <Row gutter={[16, 16]} style={{ minHeight: 200 }}>
                     {data?.cursos.map((curso) => (
                         <Col key={curso.id} xs={24} sm={12} md={8} lg={6}>
