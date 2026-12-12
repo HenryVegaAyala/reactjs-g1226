@@ -1,13 +1,14 @@
-import {Button} from "antd";
-import {useContador} from "@/hooks/useContador.ts";
+import { Button } from "antd";
+
+import { useContador } from "@/hooks/useContador.ts";
 
 interface ContadorProps {
     inicial?: number;
     paso?: number;
 }
 
-export function Contador({inicial = 0, paso = 1}: ContadorProps) {
-    const {valor, sumar, restar, reiniciar} = useContador(inicial, paso);
+export function Contador({ inicial = 0, paso = 1 }: ContadorProps) {
+    const { valor, sumar, restar, reiniciar } = useContador(inicial, paso);
 
     return (
         <>
@@ -18,5 +19,5 @@ export function Contador({inicial = 0, paso = 1}: ContadorProps) {
                 <Button onClick={reiniciar}>Reiniciar</Button>
             </div>
         </>
-    )
+    );
 }

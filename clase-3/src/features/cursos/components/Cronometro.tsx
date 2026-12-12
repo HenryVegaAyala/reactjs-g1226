@@ -1,5 +1,5 @@
-import {useEffect, useState} from "react";
-import {Button} from "antd";
+import { Button } from "antd";
+import { useEffect, useState } from "react";
 
 export function Cronometro() {
     const [segundos, setSegundos] = useState(0);
@@ -13,23 +13,25 @@ export function Cronometro() {
         if (!corriendo) return;
         const id = setInterval(() => setSegundos((s) => s + 1), 1000);
         return () => clearInterval(id);
-    }, [corriendo])
+    }, [corriendo]);
 
     return (
         <>
             <p>{segundos} segundos</p>
-           <div className="acciones">
-               <Button onClick={() => setCorriendo((c) => !c)}>
-                   {corriendo ? "Pausar" : "Iniciar"}
-               </Button>
+            <div className="acciones">
+                <Button onClick={() => setCorriendo((c) => !c)}>
+                    {corriendo ? "Pausar" : "Iniciar"}
+                </Button>
 
-               <Button onClick={() => {
-                   setCorriendo(false);
-                   setSegundos(0);
-               }}>
-                   Reiniciar
-               </Button>
-           </div>
+                <Button
+                    onClick={() => {
+                        setCorriendo(false);
+                        setSegundos(0);
+                    }}
+                >
+                    Reiniciar
+                </Button>
+            </div>
         </>
-    )
+    );
 }

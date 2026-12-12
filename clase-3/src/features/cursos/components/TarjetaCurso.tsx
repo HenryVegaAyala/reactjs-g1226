@@ -1,12 +1,12 @@
-import {Button} from "antd";
-import {useState} from "react";
+import { Button } from "antd";
+import { useState } from "react";
 
 interface TarjetaCursoProps {
     titulo: string;
     cuposTotales: number;
 }
 
-export function TarjetaCurso({titulo, cuposTotales}: TarjetaCursoProps) {
+export function TarjetaCurso({ titulo, cuposTotales }: TarjetaCursoProps) {
     const [inscritos, setInscritos] = useState(0);
     const [favorito, setFavorito] = useState(false);
     const [detalle, setDetalle] = useState(false);
@@ -16,7 +16,9 @@ export function TarjetaCurso({titulo, cuposTotales}: TarjetaCursoProps) {
 
     return (
         <article>
-            <h3>{titulo} {favorito && "★"}</h3>
+            <h3>
+                {titulo} {favorito && "★"}
+            </h3>
 
             <p>Cupos libres: {cuposLibres}</p>
 
@@ -40,7 +42,6 @@ export function TarjetaCurso({titulo, cuposTotales}: TarjetaCursoProps) {
 
             {detalle && <p>Curso practico de {cuposTotales} cupos</p>}
             {lleno && <p>Curso lleno</p>}
-
         </article>
-    )
+    );
 }

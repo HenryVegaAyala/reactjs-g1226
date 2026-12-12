@@ -1,5 +1,6 @@
-import {Button, Input} from "antd";
-import {useLocalStorage} from "@/hooks/useLocalStorage.ts";
+import { Button, Input } from "antd";
+
+import { useLocalStorage } from "@/hooks/useLocalStorage.ts";
 
 export interface LocalStorageProps {
     clave?: string;
@@ -7,12 +8,18 @@ export interface LocalStorageProps {
     etiqueta?: string;
 }
 
-export function LocalStorage({clave = "valor", inicial = "", etiqueta = "Valor guardado"}: LocalStorageProps) {
-    const {valor, guardar, borrar} = useLocalStorage(clave, inicial);
+export function LocalStorage({
+    clave = "valor",
+    inicial = "",
+    etiqueta = "Valor guardado",
+}: LocalStorageProps) {
+    const { valor, guardar, borrar } = useLocalStorage(clave, inicial);
 
     return (
         <>
-            <p>{etiqueta}: {valor || "(vacío)"}</p>
+            <p>
+                {etiqueta}: {valor || "(vacío)"}
+            </p>
             <div className="acciones">
                 <Input
                     placeholder="Escribe algo"

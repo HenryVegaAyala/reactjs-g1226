@@ -1,4 +1,4 @@
-import {useCallback, useState} from "react";
+import { useCallback, useState } from "react";
 
 export interface UseContador {
     valor: number;
@@ -14,5 +14,5 @@ export function useContador(inicial: number = 0, paso: number = 1): UseContador 
     const restar = useCallback(() => setValor((v) => v - paso), [paso]);
     const reiniciar = useCallback(() => setValor(inicial), [inicial]);
 
-    return {valor, sumar, restar, reiniciar};
+    return { valor, sumar, restar, reiniciar };
 }

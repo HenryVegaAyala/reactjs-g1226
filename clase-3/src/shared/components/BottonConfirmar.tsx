@@ -1,7 +1,7 @@
-import type {ReactNode} from "react";
-import {App, Button} from "antd";
-import type {ButtonProps} from "antd";
-import {ExclamationCircleOutlined} from "@ant-design/icons";
+import { ExclamationCircleOutlined } from "@ant-design/icons";
+import type { ButtonProps } from "antd";
+import { App, Button } from "antd";
+import type { ReactNode } from "react";
 
 export interface BottonConfirmarProps extends Omit<ButtonProps, "onClick"> {
     titulo?: ReactNode;
@@ -22,13 +22,13 @@ export function BottonConfirmar({
     children = "Confirmar",
     ...resto
 }: BottonConfirmarProps) {
-    const {modal} = App.useApp();
+    const { modal } = App.useApp();
 
     const manejarClick = () => {
         modal.confirm({
             title: titulo,
             content: descripcion,
-            icon: <ExclamationCircleOutlined/>,
+            icon: <ExclamationCircleOutlined />,
             okText: textoAceptar,
             cancelText: textoCancelar,
             onOk: onConfirm,
