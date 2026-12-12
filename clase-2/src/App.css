@@ -1,0 +1,71 @@
+/* Espaciado fluido: mobile 16px -> desktop 32px */
+:root {
+  --page-gutter: clamp(16px, 4vw, 32px);
+  --page-max-width: 1200px;
+  --space-section: clamp(16px, 3vw, 24px);
+}
+
+.app-layout {
+  min-height: 100vh;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  padding-inline: var(--page-gutter);
+}
+
+.app-content {
+  flex: 1;
+  width: 100%;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  padding: var(--space-section) var(--page-gutter) calc(var(--space-section) * 2);
+}
+
+.app-footer {
+  text-align: center;
+  padding-inline: var(--page-gutter);
+}
+
+.page-title {
+  margin: 0 0 var(--space-section);
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  line-height: 1.2;
+}
+
+/* Pila vertical de tarjetas/secciones */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-section);
+}
+
+/* Fila de botones que se acomoda en pantallas chicas */
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.acciones > .ant-input {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+article + article {
+  margin-top: var(--space-section);
+  padding-top: var(--space-section);
+  border-top: 1px solid rgba(5, 5, 5, 0.06);
+}
+
+article h3,
+.ant-card-body > p:first-child {
+  margin-top: 0;
+}
+
+@media (max-width: 575px) {
+  .acciones > .ant-btn {
+    flex: 1 1 calc(50% - 0.75rem);
+  }
+}
