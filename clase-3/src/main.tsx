@@ -11,17 +11,14 @@ import { RouterProvider } from "react-router";
 import { queryClient } from "@/app/queryClient.ts";
 import { router } from "@/app/router.tsx";
 
-import App from "./App.tsx";
-
 createRoot(document.getElementById("root")!).render(
     <StrictMode>
         <QueryClientProvider client={queryClient}>
             <ConfigProvider locale={esES}>
-                <RouterProvider router={router}></RouterProvider>
-                <ReactQueryDevtools initialIsOpen={false} />
                 <AntdApp>
-                    <App />
+                    <RouterProvider router={router} />
                 </AntdApp>
+                <ReactQueryDevtools initialIsOpen={false} />
             </ConfigProvider>
         </QueryClientProvider>
     </StrictMode>,

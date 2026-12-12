@@ -7,3 +7,13 @@ export interface Curso {
     horas: number;
     favorito: boolean;
 }
+
+export interface CursoRemoto {
+    id: string;
+    titulo: string;
+    slug: string;
+    descripcion: string;
+    imagen?: string;
+    carga: string;
+    idiomas: string[];
+}

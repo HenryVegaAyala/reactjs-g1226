@@ -1,4 +1,4 @@
-import { API_BASE, ApiError } from "./http";
+ import { API_BASE, ApiError } from "./http";
 
 interface OpcionesFetch {
   params?: Record<string, string | number>;

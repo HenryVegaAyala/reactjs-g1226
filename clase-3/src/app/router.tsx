@@ -1,11 +1,18 @@
-import { createBrowserRouter, Navigate } from "react-router";
+import { createBrowserRouter } from "react-router";
+
+import App from "@/App.tsx";
+import { ExplorarPage } from "@/pages/ExplorarPage.tsx";
+import { PracticasPage } from "@/pages/PracticasPage.tsx";
 
 export const router = createBrowserRouter(
     [
         {
             path: "/",
-            element: <></>,
-            children: [{ index: true, element: <Navigate to="/" replace></Navigate> }],
+            element: <App />,
+            children: [
+                { index: true, element: <PracticasPage /> },
+                { path: "explorar", element: <ExplorarPage /> },
+            ],
         },
     ],
     { basename: "/" },

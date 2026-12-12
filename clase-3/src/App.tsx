@@ -1,39 +1,31 @@
 import "./App.css";
 
-import { Layout, Tabs } from "antd";
-
-import { CursoPage } from "@/pages/CursoPage.tsx";
-import { HooksPage } from "@/pages/HooksPage.tsx";
-import { LaboratorioPage } from "@/pages/LaboratorioPage.tsx";
+import { Layout, Menu } from "antd";
+import { Link, Outlet, useLocation } from "react-router";
 
 const { Header, Footer, Content } = Layout;
 
+const opcionesMenu = [
+    { key: "/", label: <Link to="/">Prácticas</Link> },
+    { key: "/explorar", label: <Link to="/explorar">Explorar</Link> },
+];
+
 function App() {
+    const { pathname } = useLocation();
+
     return (
         <Layout className="app-layout">
             <Header className="app-header">
-                <div className="demo-logo" />
+                <Menu
+                    theme="dark"
+                    mode="horizontal"
+                    selectedKeys={[pathname]}
+                    items={opcionesMenu}
+                    style={{ flex: 1, minWidth: 0 }}
+                />
             </Header>
             <Content className="app-content">
-                <Tabs
-                    items={[
-                        {
-                            key: "cursos",
-                            label: "Cursos",
-                            children: <CursoPage />,
-                        },
-                        {
-                            key: "laboratorios",
-                            label: "Laboratorios",
-                            children: <LaboratorioPage />,
-                        },
-                        {
-                            key: "hooks",
-                            label: "Hooks Propios",
-                            children: <HooksPage />,
-                        },
-                    ]}
-                />
+                <Outlet />
             </Content>
             <Footer className="app-footer">Ant Design ©2026 Created by Ant UED</Footer>
         </Layout>
