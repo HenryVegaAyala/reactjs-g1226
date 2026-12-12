@@ -19,7 +19,7 @@ function App() {
                 <Menu
                     theme="dark"
                     mode="horizontal"
-                    selectedKeys={[pathname]}
+                    selectedKeys={[pathname.startsWith("/explorar") ? "/explorar" : pathname]}
                     items={opcionesMenu}
                     style={{ flex: 1, minWidth: 0 }}
                 />
