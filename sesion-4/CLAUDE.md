@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Course project (Captech React, session 4). UI text, identifiers and domain names are in **Spanish** (`Tarea`, `crearTarea`, `TareasPage`); keep that convention. Package manager is **pnpm**.
 
-Stack: React 19, Vite 8, TypeScript 7, Ant Design 6 (+ `@ant-design/icons`), zod 4. `zustand` is still in `package.json` but is not used and should not be: shared state goes through React Context + Provider only (see Architecture). Lint with Oxlint (not ESLint), configured in `.oxlintrc.json` (`react/rules-of-hooks` is an error, `react/only-export-components` a warning).
+Stack: React 19, React Router 8, Vite 8, TypeScript 7, Ant Design 6 (+ `@ant-design/icons`), zod 4. State management: the `tareas` feature uses React Context + Provider; the `usuarios` feature uses a **zustand** store (see Architecture). Lint with Oxlint (not ESLint), configured in `.oxlintrc.json` (`react/rules-of-hooks` is an error, `react/only-export-components` a warning).
 
 ## Commands
 
@@ -31,20 +31,24 @@ npx tsc -p tsconfig.app.json --noEmit
 
 ## Testing conventions
 
-- Unit tests live next to sources as `src/**/*.{test,spec}.{ts,tsx}`; e2e tests in `e2e/`. Currently there are no unit tests and the `e2e/` folder does not exist yet.
+- Unit tests live next to sources as `src/**/*.{test,spec}.{ts,tsx}`; e2e tests in `e2e/`. The only unit test so far is `src/features/usuarios/store/usuariosStore.test.ts`; the `e2e/` folder does not exist yet.
 - `src/test/setup.ts` registers jest-dom matchers, runs RTL `cleanup`, and stubs `window.matchMedia` (jsdom lacks it and antd needs it). jsdom also lacks `ResizeObserver` (used by antd `Input.TextArea`), which is not stubbed yet. `tsconfig.app.json` declares `vitest/globals` types, but `globals` is not enabled in `vite.config.ts`, so import `test`/`expect`/`vi` from `vitest` explicitly.
 - Playwright starts its own servers (`vite --port 5180` and `build && vite preview --port 4173`).
 
 ## Architecture
 
 - `src/main.tsx` → `<Providers>` (`src/app/providers/providers.tsx`: antd `ConfigProvider` with `es_ES` locale + antd `App`) → `src/app/App.tsx`.
-- **No router.** `App.tsx` holds the current page key in `useState` and passes it to `AppLayout` (`src/shared/components/AppLayout.tsx`), whose sider `Menu` calls `onNavigate(key)`. Menu keys (`dashboard`, `tasks`, `users`, `settings`) are defined in `AppLayout`; `App` renders the matching page (`tasks` → `src/page/TareasPage.tsx`). Adding a section means updating both the menu items and the switch in `App`.
-- **Feature folders** under `src/features/<feature>/` with `model/` (zod schema + types), `context/`, `components/`, `utils/`, and an `index.ts` barrel that is the feature's public API (outside code imports from `@/features/<feature>` only). State is shared via React Context only — no zustand stores or selector functions. The `tareas` feature:
+- **Routing: React Router** (`react-router`, data router). `src/app/App.tsx` renders `<RouterProvider>` with the router from `src/app/router.tsx` (`createBrowserRouter`). The root route's element is `AppLayout` (`src/shared/components/AppLayout.tsx`), which renders the active page in `<Outlet />`; its sider `Menu` keys are the route paths (`/`, `/tareas`, `/usuarios`, `/configuracion`), it navigates with `useNavigate` and derives the selected item and breadcrumb from `useLocation`. Each section is a page component in `src/page/` (`DashboardPage`, `TareasPage`, `UsuariosPage`, `ConfiguracionPage`, plus `NoEncontradaPage` for the `*` route). Adding a section means a new page, a child route in `router.tsx`, and a menu item in `AppLayout`.
+- **Feature folders** under `src/features/<feature>/` with `model/` (zod schema + types), `context/` or `store/`, `components/`, and an `index.ts` barrel that is the feature's public API (outside code imports from `@/features/<feature>` only). The `tareas` feature (React Context):
   - `model/tarea.ts` — `tareaSchema` (zod) and `Tarea` / `TareaInput` types.
   - `context/TareasProvider.tsx` — `TareasProvider` (in-memory CRUD with `useState` — no reducers, validates with `tareaSchema.parse`).
   - `context/TareasContext.ts` — the context object, its value type, and the `useTareas()` hook.
   - `components/` — `FormularioTarea`, `ListaTareas`, `TareaItem` (each reads what it needs from `useTareas()`).
-  - `utils/reglaZod.ts` — adapts a zod field schema to an antd `FormRule`.
   - The hook/context are kept in a separate file from the provider component because Oxlint's `react/only-export-components` warns (Fast Refresh) when a `.tsx` exports non-components. Follow the same split for new contexts.
+- The `usuarios` feature (zustand, no Provider):
+  - `model/usuario.ts` — `usuarioSchema` (nombre, email, rol ∈ `ROLES`) and `Usuario` / `UsuarioInput` / `Rol` types.
+  - `store/usuariosStore.ts` — `useUsuariosStore` (`create` from zustand; CRUD + `editandoId`, validates with `usuarioSchema.parse`, rejects duplicate emails by throwing) and `useUsuarioEnEdicion()`. Components subscribe with one selector per value/action (`useUsuariosStore((s) => s.x)`).
+  - `components/` — `FormularioUsuario`, `ListaUsuarios` (antd `Table`).
+- `src/shared/utils/reglaZod.ts` — adapts a zod field schema to an antd `FormRule`; shared by both features.
 - Path alias `@/*` → `src/*` is configured in both `vite.config.ts` and `tsconfig.app.json`.
 - TS is strict-ish: `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly` (no `enum`, no parameter properties, no namespaces), `verbatimModuleSyntax` (use `import type` for type-only imports).

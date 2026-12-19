@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { App, Button, Form, Input, Space } from 'antd'
 import { tareaSchema, type TareaInput } from '../model/tarea'
 import { useTareas } from '../context/TareasContext'
-import { reglaZod } from '../utils/reglaZod'
+import { reglaZod } from '@/shared/utils/reglaZod'
 
 export function FormularioTarea() {
   const [form] = Form.useForm<TareaInput>() // set de valores y reset de valores formulario de antd

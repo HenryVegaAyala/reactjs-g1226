@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import { Outlet, useLocation, useNavigate } from 'react-router'
 import { Breadcrumb, Layout, Menu, Typography, theme, type MenuProps } from 'antd'
 import {
   CheckSquareOutlined,
@@ -11,25 +12,24 @@ const { Header, Sider, Content, Footer } = Layout
 const currentYear = new Date().getFullYear()
 
 const menuItems = [
-  { key: 'dashboard', icon: <DashboardOutlined />, label: 'Dashboard' },
-  { key: 'tasks', icon: <CheckSquareOutlined />, label: 'Tareas' },
-  { key: 'users', icon: <TeamOutlined />, label: 'Usuarios' },
-  { key: 'settings', icon: <SettingOutlined />, label: 'Configuración' },
+  { key: '/', icon: <DashboardOutlined />, label: 'Dashboard' },
+  { key: '/tareas', icon: <CheckSquareOutlined />, label: 'Tareas' },
+  { key: '/usuarios', icon: <TeamOutlined />, label: 'Usuarios' },
+  { key: '/configuracion', icon: <SettingOutlined />, label: 'Configuración' },
 ] satisfies MenuProps['items']
 
-type AppLayoutProps = {
-  children: ReactNode
-  selectedKey?: string
-  onNavigate?: (key: string) => void
-}
-
-export function AppLayout({ children, selectedKey = 'dashboard', onNavigate }: AppLayoutProps) {
+// Layout de la ruta raíz: cada key del menú es una ruta y la página activa se
+// renderiza en <Outlet />.
+export function AppLayout() {
   const [collapsed, setCollapsed] = useState(false)
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
   const {
     token: { colorBgContainer, borderRadiusLG },
   } = theme.useToken()
 
-  const currentLabel = menuItems.find((item) => item.key === selectedKey)?.label ?? selectedKey
+  const currentItem = menuItems.find((item) => item.key === pathname)
+  const currentLabel = currentItem?.label ?? 'Página no encontrada'
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -50,9 +50,9 @@ export function AppLayout({ children, selectedKey = 'dashboard', onNavigate }: A
         >
           <Menu
             mode="inline"
-            selectedKeys={[selectedKey]}
+            selectedKeys={currentItem ? [currentItem.key] : []}
             items={menuItems}
-            onClick={({ key }) => onNavigate?.(key)}
+            onClick={({ key }) => navigate(key)}
             style={{ height: '100%', borderInlineEnd: 0 }}
           />
         </Sider>
@@ -70,7 +70,7 @@ export function AppLayout({ children, selectedKey = 'dashboard', onNavigate }: A
               borderRadius: borderRadiusLG,
             }}
           >
-            {children}
+            <Outlet />
           </Content>
           <Footer style={{ textAlign: 'center' }}>
             Captech React ©{currentYear}
