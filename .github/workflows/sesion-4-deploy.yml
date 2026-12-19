@@ -85,7 +85,7 @@ jobs:
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ vars.AWS_REGION }}
+          aws-region: ${{ secrets.AWS_REGION }}
 
       # 1. Assets con hash en el nombre: caché de 1 año, inmutables.
       #    Se suben primero para que el index.html nuevo nunca apunte a archivos inexistentes.
