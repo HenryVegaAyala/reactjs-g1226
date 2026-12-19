@@ -30,3 +30,13 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+## Testing
+
+- `pnpm test` runs the Vitest suite once.
+- `pnpm test:watch` runs Vitest in watch mode.
+- `pnpm test:coverage` runs the suite with V8 coverage.
+- `pnpm test:e2e` runs Playwright tests against the development and production builds.
+- `pnpm test:e2e:prod` runs Playwright tests against the production preview.
+
+Place unit tests beside source files in `src` with a `.test.ts` or `.test.tsx` suffix. Place end-to-end tests in `e2e`.
