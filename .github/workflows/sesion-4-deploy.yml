@@ -70,11 +70,11 @@ jobs:
     timeout-minutes: 15
     environment:
       name: dev
-      url: ${{ vars.SITE_URL }}
+      url: ${{ secrets.SITE_URL }}
     env:
-      S3_BUCKET: ${{ vars.S3_BUCKET }}
-      CLOUDFRONT_ID: ${{ vars.CLOUDFRONT_ID }}
-      SITE_URL: ${{ vars.SITE_URL }}
+      S3_BUCKET: ${{ secrets.S3_BUCKET }}
+      CLOUDFRONT_ID: ${{ secrets.CLOUDFRONT_ID }}
+      SITE_URL: ${{ secrets.SITE_URL }}
     steps:
       - uses: actions/download-artifact@v4
         with:
