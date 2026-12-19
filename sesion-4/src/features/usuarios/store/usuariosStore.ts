@@ -28,6 +28,7 @@ export const useUsuariosStore = create<UsuariosState>()((set, get) => ({
 
   crearUsuario: (input) => {
     const data = usuarioSchema.parse(input)
+    verificarEmailUnico(get().usuarios, data.email)
     const usuario: Usuario = {
       id: crypto.randomUUID(),
       nombre: data.nombre,

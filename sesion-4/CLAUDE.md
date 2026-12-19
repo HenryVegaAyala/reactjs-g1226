@@ -14,16 +14,16 @@ Stack: React 19, React Router 8, Vite 8, TypeScript 7, Ant Design 6 (+ `@ant-des
 pnpm dev                 # Vite dev server
 pnpm build               # tsc -b && vite build (type errors fail the build)
 pnpm lint                # oxlint
-pnpm test                # Vitest once (jsdom); exits 1 with "No test files found" while there are none
+pnpm test                # Vitest once (jsdom), runs test/unit
 pnpm test:watch
 pnpm test:coverage       # V8 coverage
 pnpm test:e2e            # Playwright: both "chromium" (dev :5180) and "prod" (preview :4173) projects
 pnpm test:e2e:prod       # only the production-preview project
 
 # Single test
-pnpm vitest run src/path/to/file.test.tsx
+pnpm vitest run test/unit/file.test.ts
 pnpm vitest run -t "nombre del test"
-pnpm playwright test e2e/file.spec.ts --project=chromium
+pnpm playwright test test/e2e/file.spec.ts --project=chromium
 
 # Type-check only
 npx tsc -p tsconfig.app.json --noEmit
@@ -31,8 +31,8 @@ npx tsc -p tsconfig.app.json --noEmit
 
 ## Testing conventions
 
-- Unit tests live next to sources as `src/**/*.{test,spec}.{ts,tsx}`; e2e tests in `e2e/`. The only unit test so far is `src/features/usuarios/store/usuariosStore.test.ts`; the `e2e/` folder does not exist yet.
-- `src/test/setup.ts` registers jest-dom matchers, runs RTL `cleanup`, and stubs `window.matchMedia` (jsdom lacks it and antd needs it). jsdom also lacks `ResizeObserver` (used by antd `Input.TextArea`), which is not stubbed yet. `tsconfig.app.json` declares `vitest/globals` types, but `globals` is not enabled in `vite.config.ts`, so import `test`/`expect`/`vi` from `vitest` explicitly.
+- Tests live in the root `test/` folder: unit tests in `test/unit/**/*.{test,spec}.{ts,tsx}` (Vitest `include`), e2e tests in `test/e2e/` (Playwright `testDir`, empty for now). Unit tests import app code via the `@/` alias (e.g. `@/features/usuarios`). Example: `test/unit/usuariosStore.test.ts` (resets the zustand store in `beforeEach` with `setState(getInitialState(), true)`).
+- `test/setup.ts` registers jest-dom matchers, runs RTL `cleanup`, and stubs `window.matchMedia` (jsdom lacks it and antd needs it). jsdom also lacks `ResizeObserver` (used by antd `Input.TextArea`), which is not stubbed yet. `tsconfig.app.json` includes `test/unit` and `test/setup.ts` and declares `vitest/globals` types, but `globals` is not enabled in `vite.config.ts`, so import `test`/`expect`/`vi` from `vitest` explicitly.
 - Playwright starts its own servers (`vite --port 5180` and `build && vite preview --port 4173`).
 
 ## Architecture
