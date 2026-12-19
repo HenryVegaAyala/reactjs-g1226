@@ -1,0 +1,126 @@
+name: sesion-4 · despliegue a AWS (S3 + CloudFront)
+
+# Infraestructura: terraform/sites/landing/envs/dev
+# Configurar en GitHub → Settings → Environments → "dev":
+#   Secrets:   AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY  (terraform output -json deployer_credentials)
+#   Variables: AWS_REGION, S3_BUCKET, CLOUDFRONT_ID, SITE_URL (terraform output ci_settings)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sesion-4/**'
+      - '.github/workflows/sesion-4-deploy.yml'
+  workflow_dispatch:
+
+# Un despliegue a la vez; el siguiente espera (no se cancela uno a medias)
+concurrency:
+  group: sesion-4-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: sesion-4
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: sesion-4/pnpm-lock.yaml
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      # --passWithNoTests: aún no existe test/unit
+      - name: Pruebas unitarias
+        run: pnpm vitest run --passWithNoTests
+
+      - name: Build
+        run: pnpm build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: sesion-4/dist/
+          retention-days: 7
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: dev
+      url: ${{ vars.SITE_URL }}
+    env:
+      S3_BUCKET: ${{ vars.S3_BUCKET }}
+      CLOUDFRONT_ID: ${{ vars.CLOUDFRONT_ID }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: sesion-4/dist
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      # 1. Assets con hash en el nombre: caché de 1 año, inmutables.
+      #    Se suben primero para que el index.html nuevo nunca apunte a archivos inexistentes.
+      - name: Subir assets con hash
+        run: |
+          aws s3 sync dist/assets "s3://$S3_BUCKET/assets" \
+            --cache-control "public,max-age=31536000,immutable"
+
+      # 2. index.html y archivos de public/ (sin hash): siempre revalidar.
+      - name: Subir index.html y archivos estáticos
+        run: |
+          aws s3 sync dist "s3://$S3_BUCKET" \
+            --exclude "assets/*" \
+            --cache-control "no-cache" \
+            --delete
+
+      # 3. Borrar assets de builds anteriores (la regla de expiración de S3 está desactivada a propósito).
+      - name: Limpiar assets huérfanos
+        run: aws s3 sync dist/assets "s3://$S3_BUCKET/assets" --delete
+
+      - name: Invalidar CloudFront
+        run: |
+          ID=$(aws cloudfront create-invalidation \
+            --distribution-id "$CLOUDFRONT_ID" \
+            --paths "/*" \
+            --query 'Invalidation.Id' --output text)
+          echo "Invalidación $ID"
+          aws cloudfront wait invalidation-completed --distribution-id "$CLOUDFRONT_ID" --id "$ID"
+
+      # Una ruta profunda debe responder 200 gracias al fallback SPA → /index.html
+      - name: Smoke test
+        run: |
+          for ruta in / /tareas /usuarios; do
+            curl -fsS -o /dev/null -w "$ruta → %{http_code}\n" "$SITE_URL$ruta"
+          done
+
+      - name: Resumen
+        run: echo "Desplegado en $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
