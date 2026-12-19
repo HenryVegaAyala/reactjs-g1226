@@ -2,8 +2,9 @@ name: sesion-4 · despliegue a AWS (S3 + CloudFront)
 
 # Infraestructura: terraform/sites/landing/envs/dev
 # Configurar en GitHub → Settings → Environments → "dev":
-#   Secrets:   AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY  (terraform output -json deployer_credentials)
-#   Variables: AWS_REGION, S3_BUCKET, CLOUDFRONT_ID, SITE_URL (terraform output ci_settings)
+#   Secrets: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY (terraform output -json deployer_credentials)
+#            AWS_REGION, S3_BUCKET, CLOUDFRONT_ID, SITE_URL (terraform output ci_settings)
+# (environment.url no admite secrets, por eso no se declara)
 
 on:
   push:
@@ -70,7 +71,6 @@ jobs:
     timeout-minutes: 15
     environment:
       name: dev
-      url: ${{ secrets.SITE_URL }}
     env:
       S3_BUCKET: ${{ secrets.S3_BUCKET }}
       CLOUDFRONT_ID: ${{ secrets.CLOUDFRONT_ID }}
