@@ -1,0 +1,15 @@
+# Copiar a terraform.tfvars y ajustar. Solo se listan los valores que este
+# sitio necesita; el resto usa los defaults de variables.tf.
+
+project_name = "example"
+environment  = "dev"
+site         = "landing"
+
+api_origin           = "https://api.example.com"
+enable_marketing_csp = true # GTM / GA4 / Clarity
+enable_ai_seo_files  = true # llms.txt, sitemap.xml, robots.txt
+
+# Dominio propio (opcional, DNS externo). Ver README.
+# enable_domain    = true
+# domain_name      = "dev.example.com"
+# domain_validated = false # true después de validar el certificado

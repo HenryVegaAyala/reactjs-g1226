@@ -8,6 +8,7 @@ on:
     paths:
       - 'sesion-4/**'
       - '.github/workflows/sesion-4-tests.yml'
+  push:
 
 # Si llega un nuevo push al mismo PR, se cancela la ejecución anterior
 concurrency:
