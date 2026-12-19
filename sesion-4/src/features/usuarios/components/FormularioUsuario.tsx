@@ -57,7 +57,7 @@ export function FormularioUsuario() {
         <Input type="email" placeholder="persona@ejemplo.com" />
       </Form.Item>
 
-      <Form.Item label="Rol" name="roles" rules={[reglaZod(usuarioSchema.shape.rol)]}>
+      <Form.Item label="Rol" name="rol" rules={[reglaZod(usuarioSchema.shape.rol)]}>
         <Select options={opcionesRol} />
       </Form.Item>
 
