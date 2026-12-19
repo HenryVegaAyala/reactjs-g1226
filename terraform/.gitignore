@@ -1,0 +1,31 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+crash.log
+crash.*.log
+*tfplan*
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Variables reales (pueden contener datos sensibles). Versionar solo los .example
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# Secretos
+.env
+.env.*
+*.pem
+*.key
+
+# IDE / SO
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
