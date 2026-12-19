@@ -84,4 +84,11 @@ Pasos típicos del pipeline: descargar el secret → build → `aws s3 sync dist
 
 - `*.tfvars` (salvo `*.tfvars.example`), `*.tfstate`, `.terraform/`, `.env` y claves están en `.gitignore`: no se versionan.
 - Con `create_deployer_access_key = true` la clave secreta queda en el estado. Activarlo solo con un backend remoto cifrado (ver bloque `backend "s3"` en `provider.tf`).
-- AWS limita las response headers policies por cuenta: un sitio nuevo puede reutilizar las de otro con `reuse_headers_policies_from_site = "<site>"` (aplicar primero el sitio que las crea).
+- AWS limita las response headers policies por cuenta (cuota `L-CF0D4FC5`, 20 por defecto; cada sitio crea 2: `security-headers` y `assets-immutable-headers`). Un sitio nuevo puede reutilizar las de otro con `reuse_headers_policies_from_site = "<site>"` (aplicar primero el sitio que las crea). Antes de crear un sitio nuevo, revisar el espacio libre:
+
+  ```bash
+  aws service-quotas get-service-quota --service-code cloudfront --quota-code L-CF0D4FC5 --query Quota.Value
+  aws cloudfront list-response-headers-policies --type custom --query "length(ResponseHeadersPolicyList.Items)"
+  ```
+
+  Si no alcanza, pedir un aumento (`aws service-quotas request-service-quota-increase --service-code cloudfront --quota-code L-CF0D4FC5 --desired-value 50`) o borrar policies huérfanas (las que no usa ninguna distribución: `aws cloudfront list-distributions-by-response-headers-policy-id --response-headers-policy-id <id>`).

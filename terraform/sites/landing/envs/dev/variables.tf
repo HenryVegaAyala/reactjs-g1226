@@ -166,7 +166,7 @@ variable "enable_ai_seo_files" {
 variable "reuse_headers_policies_from_site" {
   type        = string
   default     = ""
-  description = "Nombre de otro sitio del mismo ambiente cuyas 7 response headers policies se reutilizan (ej: admin). Vacío = este sitio crea las suyas. AWS limita estas policies por cuenta."
+  description = "Nombre de otro sitio del mismo ambiente cuyas response headers policies se reutilizan (ej: admin). Vacío = este sitio crea las suyas. AWS limita estas policies por cuenta."
 }
 
 # ── CI/CD ─────────────────────────────────────────────────────────────────────

@@ -28,7 +28,7 @@ module "cloudfront" {
 - `aws_s3_bucket_policy` — `s3:GetObject` solo para esta distribución (`AWS:SourceArn`)
 - 2 CloudFront Functions (`cloudfront-js-2.0`): `-rewrite` y `-remove-server-header`
 - Cache policies propias: `html-swr`, `assets-immutable` y, con `enable_ai_seo_files`, `ai-files` y `seo-files`
-- 7 response headers policies `{project}-{env}-{site}-web-*` (o lookup por nombre si `create_response_headers_policies = false`)
+- 2 response headers policies `{project}-{env}-{site}-web-*` (`security-headers` y `assets-immutable-headers`; las otras 4 están comentadas en `main.tf` por el límite de la cuenta) (o lookup por nombre si `create_response_headers_policies = false`)
 
 ## Behaviors (orden de prioridad)
 

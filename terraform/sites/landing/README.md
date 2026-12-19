@@ -32,7 +32,7 @@ terraform apply
 
 - Bucket S3 privado (acceso solo vía CloudFront OAC) con `index.html` placeholder
 - Distribución CloudFront + funciones `rewrite` y `remove-server-header`
-- Cache policies y 7 response headers policies propias
+- Cache policies y 2 response headers policies propias
 - Certificado ACM (si `enable_domain = true`)
 - Secret `example/dev/frontend-landing/env` con placeholder (si `create_build_secret = true`, default)
 - Usuario IAM deployer con políticas de S3, invalidación CloudFront y lectura del secret

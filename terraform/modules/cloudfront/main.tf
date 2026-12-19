@@ -155,7 +155,7 @@ variable "preload_fonts" {
 # ==============================================================================
 # AWS tiene un límite por cuenta para custom response headers policies.
 # Cuando hay varios sitios (landing, admin, intranet) en la misma cuenta, se
-# pueden compartir las 7 políticas creadas por otro sitio en lugar de crear
+# pueden compartir las políticas (hoy 2: security y assets-immutable) creadas por otro sitio en lugar de crear
 # duplicados. Pasar create_response_headers_policies = false y
 # response_headers_policies_name_prefix = "<project>-<env>-<site>-web" en el
 # sitio que reutiliza, para que use data sources en lugar de crear recursos.
@@ -232,7 +232,7 @@ locals {
     Module      = "cloudfront"
   }
 
-  # Prefijo con el que este módulo nombra las 7 response headers policies que
+  # Prefijo con el que este módulo nombra las response headers policies que
   # crea. El sufijo "-web" evita choques con otras distribuciones del mismo site.
   rhp_create_prefix = "${var.project_name}-${var.environment}-${var.site}-web"
 
@@ -246,12 +246,18 @@ locals {
 
   # IDs resueltos: desde el recurso creado (create=true) o desde el data source (create=false).
   rhp_security_headers_id      = var.create_response_headers_policies ? aws_cloudfront_response_headers_policy.security_headers[0].id : data.aws_cloudfront_response_headers_policy.security_headers[0].id
-  rhp_static_assets_headers_id = var.create_response_headers_policies ? aws_cloudfront_response_headers_policy.static_assets_headers[0].id : data.aws_cloudfront_response_headers_policy.static_assets_headers[0].id
-  rhp_fonts_cors_headers_id    = var.create_response_headers_policies ? aws_cloudfront_response_headers_policy.fonts_cors_headers[0].id : data.aws_cloudfront_response_headers_policy.fonts_cors_headers[0].id
-  rhp_ai_files_headers_id      = var.enable_ai_seo_files ? (var.create_response_headers_policies ? aws_cloudfront_response_headers_policy.ai_files_headers[0].id : data.aws_cloudfront_response_headers_policy.ai_files_headers[0].id) : ""
-  rhp_seo_files_headers_id     = var.enable_ai_seo_files ? (var.create_response_headers_policies ? aws_cloudfront_response_headers_policy.seo_files_headers[0].id : data.aws_cloudfront_response_headers_policy.seo_files_headers[0].id) : ""
+  # static_assets, ai_files, seo_files y fonts_immutable están comentadas (límite de 20
+  # policies por cuenta): sus behaviors reutilizan security_headers o assets_immutable.
+  # Para reactivarlas, descomentar sus bloques y restaurar estas líneas:
+  # rhp_static_assets_headers_id = var.create_response_headers_policies ? aws_cloudfront_response_headers_policy.static_assets_headers[0].id : data.aws_cloudfront_response_headers_policy.static_assets_headers[0].id
+  # rhp_ai_files_headers_id      = var.enable_ai_seo_files ? (var.create_response_headers_policies ? aws_cloudfront_response_headers_policy.ai_files_headers[0].id : data.aws_cloudfront_response_headers_policy.ai_files_headers[0].id) : ""
+  # rhp_seo_files_headers_id     = var.enable_ai_seo_files ? (var.create_response_headers_policies ? aws_cloudfront_response_headers_policy.seo_files_headers[0].id : data.aws_cloudfront_response_headers_policy.seo_files_headers[0].id) : ""
+  # rhp_fonts_immutable_id       = var.create_response_headers_policies ? aws_cloudfront_response_headers_policy.fonts_immutable_headers[0].id : data.aws_cloudfront_response_headers_policy.fonts_immutable_headers[0].id
+  rhp_static_assets_headers_id = local.rhp_security_headers_id
+  rhp_ai_files_headers_id      = var.enable_ai_seo_files ? local.rhp_security_headers_id : ""
+  rhp_seo_files_headers_id     = var.enable_ai_seo_files ? local.rhp_security_headers_id : ""
   rhp_assets_immutable_id      = var.create_response_headers_policies ? aws_cloudfront_response_headers_policy.assets_immutable_headers[0].id : data.aws_cloudfront_response_headers_policy.assets_immutable_headers[0].id
-  rhp_fonts_immutable_id       = var.create_response_headers_policies ? aws_cloudfront_response_headers_policy.fonts_immutable_headers[0].id : data.aws_cloudfront_response_headers_policy.fonts_immutable_headers[0].id
+  rhp_fonts_immutable_id       = local.rhp_assets_immutable_id
 }
 
 # ==============================================================================
@@ -275,35 +281,30 @@ data "aws_cloudfront_response_headers_policy" "security_headers" {
   name  = "${local.rhp_prefix}-security-headers"
 }
 
-data "aws_cloudfront_response_headers_policy" "static_assets_headers" {
-  count = var.create_response_headers_policies ? 0 : 1
-  name  = "${local.rhp_prefix}-assets-headers"
-}
+# data "aws_cloudfront_response_headers_policy" "static_assets_headers" {
+#   count = var.create_response_headers_policies ? 0 : 1
+#   name  = "${local.rhp_prefix}-assets-headers"
+# }
 
-data "aws_cloudfront_response_headers_policy" "fonts_cors_headers" {
-  count = var.create_response_headers_policies ? 0 : 1
-  name  = "${local.rhp_prefix}-fonts-cors-headers"
-}
+# data "aws_cloudfront_response_headers_policy" "ai_files_headers" {
+#   count = !var.create_response_headers_policies && var.enable_ai_seo_files ? 1 : 0
+#   name  = "${local.rhp_prefix}-ai-files-headers"
+# }
 
-data "aws_cloudfront_response_headers_policy" "ai_files_headers" {
-  count = !var.create_response_headers_policies && var.enable_ai_seo_files ? 1 : 0
-  name  = "${local.rhp_prefix}-ai-files-headers"
-}
-
-data "aws_cloudfront_response_headers_policy" "seo_files_headers" {
-  count = !var.create_response_headers_policies && var.enable_ai_seo_files ? 1 : 0
-  name  = "${local.rhp_prefix}-seo-files-headers"
-}
+# data "aws_cloudfront_response_headers_policy" "seo_files_headers" {
+#   count = !var.create_response_headers_policies && var.enable_ai_seo_files ? 1 : 0
+#   name  = "${local.rhp_prefix}-seo-files-headers"
+# }
 
 data "aws_cloudfront_response_headers_policy" "assets_immutable_headers" {
   count = var.create_response_headers_policies ? 0 : 1
   name  = "${local.rhp_prefix}-assets-immutable-headers"
 }
 
-data "aws_cloudfront_response_headers_policy" "fonts_immutable_headers" {
-  count = var.create_response_headers_policies ? 0 : 1
-  name  = "${local.rhp_prefix}-fonts-immutable-headers"
-}
+# data "aws_cloudfront_response_headers_policy" "fonts_immutable_headers" {
+#   count = var.create_response_headers_policies ? 0 : 1
+#   name  = "${local.rhp_prefix}-fonts-immutable-headers"
+# }
 
 # ==============================================================================
 # SECURITY HEADERS POLICY
@@ -445,104 +446,52 @@ resource "aws_cloudfront_response_headers_policy" "security_headers" {
 # Sin override de Cache-Control para respetar CachingOptimized del behavior
 # ==============================================================================
 
-resource "aws_cloudfront_response_headers_policy" "static_assets_headers" {
-  count   = var.create_response_headers_policies ? 1 : 0
-  name    = "${local.rhp_create_prefix}-assets-headers"
-  comment = "Security headers for immutable static assets (no Cache-Control override)"
-
-  security_headers_config {
-    content_type_options {
-      override = true
-    }
-    strict_transport_security {
-      access_control_max_age_sec = 63072000
-      include_subdomains         = true
-      preload                    = true
-      override                   = true
-    }
-    referrer_policy {
-      referrer_policy = "strict-origin-when-cross-origin"
-      override        = true
-    }
-    xss_protection {
-      mode_block = true
-      protection = true
-      override   = true
-    }
-    frame_options {
-      frame_option = "SAMEORIGIN"
-      override     = true
-    }
-  }
-
-  custom_headers_config {
-    items {
-      header   = "Permissions-Policy"
-      value    = "geolocation=(), microphone=(), camera=()"
-      override = true
-    }
-    # Assets (JS/CSS) deben ser cargables cross-origin por la SPA
-    items {
-      header   = "Cross-Origin-Resource-Policy"
-      value    = "cross-origin"
-      override = true
-    }
-  }
-}
-
-# ==============================================================================
-# RESPONSE HEADERS POLICY - Fuentes (/fonts/*)
-# Assets + CORS para permitir carga de fuentes desde cualquier origen
-# ==============================================================================
-
-resource "aws_cloudfront_response_headers_policy" "fonts_cors_headers" {
-  count   = var.create_response_headers_policies ? 1 : 0
-  name    = "${local.rhp_create_prefix}-fonts-cors-headers"
-  comment = "CORS + security headers for font assets"
-
-  cors_config {
-    access_control_allow_credentials = false
-    access_control_allow_headers {
-      items = ["*"]
-    }
-    access_control_allow_methods {
-      items = ["GET", "HEAD"]
-    }
-    access_control_allow_origins {
-      items = ["*"]
-    }
-    origin_override = true
-  }
-
-  security_headers_config {
-    content_type_options {
-      override = true
-    }
-    strict_transport_security {
-      access_control_max_age_sec = 63072000
-      include_subdomains         = true
-      preload                    = true
-      override                   = true
-    }
-    referrer_policy {
-      referrer_policy = "strict-origin-when-cross-origin"
-      override        = true
-    }
-    xss_protection {
-      mode_block = true
-      protection = true
-      override   = true
-    }
-  }
-
-  custom_headers_config {
-    items {
-      header   = "Permissions-Policy"
-      value    = "geolocation=(), microphone=(), camera=()"
-      override = true
-    }
-  }
-}
+# DESACTIVADA (límite de 20 response headers policies por cuenta). Para
+# reactivarla: descomentar este bloque y su data source, y restaurar su ID en locals.
+# resource "aws_cloudfront_response_headers_policy" "static_assets_headers" {
+#   count   = var.create_response_headers_policies ? 1 : 0
+#   name    = "${local.rhp_create_prefix}-assets-headers"
+#   comment = "Security headers for immutable static assets (no Cache-Control override)"
+#
+#   security_headers_config {
+#     content_type_options {
+#       override = true
+#     }
+#     strict_transport_security {
+#       access_control_max_age_sec = 63072000
+#       include_subdomains         = true
+#       preload                    = true
+#       override                   = true
+#     }
+#     referrer_policy {
+#       referrer_policy = "strict-origin-when-cross-origin"
+#       override        = true
+#     }
+#     xss_protection {
+#       mode_block = true
+#       protection = true
+#       override   = true
+#     }
+#     frame_options {
+#       frame_option = "SAMEORIGIN"
+#       override     = true
+#     }
+#   }
+#
+#   custom_headers_config {
+#     items {
+#       header   = "Permissions-Policy"
+#       value    = "geolocation=(), microphone=(), camera=()"
+#       override = true
+#     }
+#     # Assets (JS/CSS) deben ser cargables cross-origin por la SPA
+#     items {
+#       header   = "Cross-Origin-Resource-Policy"
+#       value    = "cross-origin"
+#       override = true
+#     }
+#   }
+# }
 
 # ==============================================================================
 # CLOUDFRONT FUNCTION - Reescritura de URI para SPAs
@@ -684,59 +633,61 @@ resource "aws_cloudfront_cache_policy" "ai_files" {
 # se setea a nivel S3 object metadata durante el `aws s3 sync` del workflow.
 # ==============================================================================
 
-resource "aws_cloudfront_response_headers_policy" "ai_files_headers" {
-  count   = var.create_response_headers_policies && var.enable_ai_seo_files ? 1 : 0
-  name    = "${local.rhp_create_prefix}-ai-files-headers"
-  comment = "Headers for AI machine-readable files (CORS + indexing hints)"
-
-  cors_config {
-    access_control_allow_credentials = false
-    access_control_allow_headers {
-      items = ["*"]
-    }
-    access_control_allow_methods {
-      items = ["GET", "HEAD"]
-    }
-    access_control_allow_origins {
-      items = ["*"]
-    }
-    origin_override = true
-  }
-
-  security_headers_config {
-    content_type_options {
-      override = true
-    }
-    strict_transport_security {
-      access_control_max_age_sec = 63072000
-      include_subdomains         = true
-      preload                    = true
-      override                   = true
-    }
-    referrer_policy {
-      referrer_policy = "strict-origin-when-cross-origin"
-      override        = true
-    }
-  }
-
-  custom_headers_config {
-    items {
-      header   = "X-Robots-Tag"
-      value    = "all"
-      override = true
-    }
-    items {
-      header   = "Cross-Origin-Resource-Policy"
-      value    = "cross-origin"
-      override = true
-    }
-    items {
-      header   = "Permissions-Policy"
-      value    = "geolocation=(), microphone=(), camera=()"
-      override = true
-    }
-  }
-}
+# DESACTIVADA (límite de 20 response headers policies por cuenta). Para
+# reactivarla: descomentar este bloque y su data source, y restaurar su ID en locals.
+# resource "aws_cloudfront_response_headers_policy" "ai_files_headers" {
+#   count   = var.create_response_headers_policies && var.enable_ai_seo_files ? 1 : 0
+#   name    = "${local.rhp_create_prefix}-ai-files-headers"
+#   comment = "Headers for AI machine-readable files (CORS + indexing hints)"
+#
+#   cors_config {
+#     access_control_allow_credentials = false
+#     access_control_allow_headers {
+#       items = ["*"]
+#     }
+#     access_control_allow_methods {
+#       items = ["GET", "HEAD"]
+#     }
+#     access_control_allow_origins {
+#       items = ["*"]
+#     }
+#     origin_override = true
+#   }
+#
+#   security_headers_config {
+#     content_type_options {
+#       override = true
+#     }
+#     strict_transport_security {
+#       access_control_max_age_sec = 63072000
+#       include_subdomains         = true
+#       preload                    = true
+#       override                   = true
+#     }
+#     referrer_policy {
+#       referrer_policy = "strict-origin-when-cross-origin"
+#       override        = true
+#     }
+#   }
+#
+#   custom_headers_config {
+#     items {
+#       header   = "X-Robots-Tag"
+#       value    = "all"
+#       override = true
+#     }
+#     items {
+#       header   = "Cross-Origin-Resource-Policy"
+#       value    = "cross-origin"
+#       override = true
+#     }
+#     items {
+#       header   = "Permissions-Policy"
+#       value    = "geolocation=(), microphone=(), camera=()"
+#       override = true
+#     }
+#   }
+# }
 
 # ==============================================================================
 # CACHE POLICY - SEO files (/sitemap.xml, /robots.txt)
@@ -779,45 +730,47 @@ resource "aws_cloudfront_cache_policy" "seo_files" {
 # - HSTS + content-type-options para parity con el resto del sitio.
 # ==============================================================================
 
-resource "aws_cloudfront_response_headers_policy" "seo_files_headers" {
-  count   = var.create_response_headers_policies && var.enable_ai_seo_files ? 1 : 0
-  name    = "${local.rhp_create_prefix}-seo-files-headers"
-  comment = "Headers for sitemap.xml and robots.txt (cache 1h + indexing hints)"
-
-  security_headers_config {
-    content_type_options {
-      override = true
-    }
-    strict_transport_security {
-      access_control_max_age_sec = 63072000
-      include_subdomains         = true
-      preload                    = true
-      override                   = true
-    }
-    referrer_policy {
-      referrer_policy = "strict-origin-when-cross-origin"
-      override        = true
-    }
-  }
-
-  custom_headers_config {
-    items {
-      header   = "Cache-Control"
-      value    = "public, max-age=3600, must-revalidate"
-      override = true
-    }
-    items {
-      header   = "X-Robots-Tag"
-      value    = "all"
-      override = true
-    }
-    items {
-      header   = "Permissions-Policy"
-      value    = "geolocation=(), microphone=(), camera=()"
-      override = true
-    }
-  }
-}
+# DESACTIVADA (límite de 20 response headers policies por cuenta). Para
+# reactivarla: descomentar este bloque y su data source, y restaurar su ID en locals.
+# resource "aws_cloudfront_response_headers_policy" "seo_files_headers" {
+#   count   = var.create_response_headers_policies && var.enable_ai_seo_files ? 1 : 0
+#   name    = "${local.rhp_create_prefix}-seo-files-headers"
+#   comment = "Headers for sitemap.xml and robots.txt (cache 1h + indexing hints)"
+#
+#   security_headers_config {
+#     content_type_options {
+#       override = true
+#     }
+#     strict_transport_security {
+#       access_control_max_age_sec = 63072000
+#       include_subdomains         = true
+#       preload                    = true
+#       override                   = true
+#     }
+#     referrer_policy {
+#       referrer_policy = "strict-origin-when-cross-origin"
+#       override        = true
+#     }
+#   }
+#
+#   custom_headers_config {
+#     items {
+#       header   = "Cache-Control"
+#       value    = "public, max-age=3600, must-revalidate"
+#       override = true
+#     }
+#     items {
+#       header   = "X-Robots-Tag"
+#       value    = "all"
+#       override = true
+#     }
+#     items {
+#       header   = "Permissions-Policy"
+#       value    = "geolocation=(), microphone=(), camera=()"
+#       override = true
+#     }
+#   }
+# }
 
 # ==============================================================================
 # CACHE POLICY - Assets inmutables hasheados (/assets/*, /fonts/*, /icons/*)
@@ -915,54 +868,56 @@ resource "aws_cloudfront_response_headers_policy" "assets_immutable_headers" {
 # las descarga en paralelo con el CSS; este Cache-Control evita refetch.
 # ==============================================================================
 
-resource "aws_cloudfront_response_headers_policy" "fonts_immutable_headers" {
-  count   = var.create_response_headers_policies ? 1 : 0
-  name    = "${local.rhp_create_prefix}-fonts-immutable-headers"
-  comment = "CORS + Cache-Control 1 año immutable para fuentes"
-
-  cors_config {
-    access_control_allow_credentials = false
-    access_control_allow_headers {
-      items = ["*"]
-    }
-    access_control_allow_methods {
-      items = ["GET", "HEAD"]
-    }
-    access_control_allow_origins {
-      items = ["*"]
-    }
-    origin_override = true
-  }
-
-  security_headers_config {
-    content_type_options {
-      override = true
-    }
-    strict_transport_security {
-      access_control_max_age_sec = 63072000
-      include_subdomains         = true
-      preload                    = true
-      override                   = true
-    }
-    referrer_policy {
-      referrer_policy = "strict-origin-when-cross-origin"
-      override        = true
-    }
-  }
-
-  custom_headers_config {
-    items {
-      header   = "Cache-Control"
-      value    = "public, max-age=31536000, immutable"
-      override = true
-    }
-    items {
-      header   = "Permissions-Policy"
-      value    = "geolocation=(), microphone=(), camera=()"
-      override = true
-    }
-  }
-}
+# DESACTIVADA (límite de 20 response headers policies por cuenta). Para
+# reactivarla: descomentar este bloque y su data source, y restaurar su ID en locals.
+# resource "aws_cloudfront_response_headers_policy" "fonts_immutable_headers" {
+#   count   = var.create_response_headers_policies ? 1 : 0
+#   name    = "${local.rhp_create_prefix}-fonts-immutable-headers"
+#   comment = "CORS + Cache-Control 1 año immutable para fuentes"
+#
+#   cors_config {
+#     access_control_allow_credentials = false
+#     access_control_allow_headers {
+#       items = ["*"]
+#     }
+#     access_control_allow_methods {
+#       items = ["GET", "HEAD"]
+#     }
+#     access_control_allow_origins {
+#       items = ["*"]
+#     }
+#     origin_override = true
+#   }
+#
+#   security_headers_config {
+#     content_type_options {
+#       override = true
+#     }
+#     strict_transport_security {
+#       access_control_max_age_sec = 63072000
+#       include_subdomains         = true
+#       preload                    = true
+#       override                   = true
+#     }
+#     referrer_policy {
+#       referrer_policy = "strict-origin-when-cross-origin"
+#       override        = true
+#     }
+#   }
+#
+#   custom_headers_config {
+#     items {
+#       header   = "Cache-Control"
+#       value    = "public, max-age=31536000, immutable"
+#       override = true
+#     }
+#     items {
+#       header   = "Permissions-Policy"
+#       value    = "geolocation=(), microphone=(), camera=()"
+#       override = true
+#     }
+#   }
+# }
 
 # ==============================================================================
 # CLOUDFRONT DISTRIBUTION
