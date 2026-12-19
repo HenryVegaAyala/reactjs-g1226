@@ -1,0 +1,9 @@
+▲ Next.js 16.5.3
+- Local:         http://localhost:3123
+- Network:       http://172.28.80.1:3123
+✓ Ready in 2.1s
+✓ Running next.config.ts took 306ms
+Error: Could not find a production build in the '.next' directory. Try building your app with 'next build' before starting the production server. https://nextjs.org/docs/messages/production-start-no-build-id
+    at setupFsCheck (C:\Users\Usuario\Documents\captech-react\clase-05-nextjs\node_modules\.pnpm\next@16.5.3_@babel+core@7.2_95f68c25239d078668e1c06c4a712431\node_modules\next\dist\server\lib\router-utils\filesystem.js:264:19)
+    at async initialize (C:\Users\Usuario\Documents\captech-react\clase-05-nextjs\node_modules\.pnpm\next@16.5.3_@babel+core@7.2_95f68c25239d078668e1c06c4a712431\node_modules\next\dist\server\lib\router-server.js:152:23)
+    at async Server.<anonymous> (C:\Users\Usuario\Documents\captech-react\clase-05-nextjs\node_modules\.pnpm\next@16.5.3_@babel+core@7.2_95f68c25239d078668e1c06c4a712431\node_modules\next\dist\server\lib\start-server.js:436:36)
