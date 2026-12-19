@@ -1,0 +1,102 @@
+name: sesion-4 · pruebas unit + e2e
+
+on:
+  # A demanda, desde la pestaña "Actions" → "Run workflow"
+  workflow_dispatch:
+  # En cada PR que toque el proyecto de la sesión 4
+  pull_request:
+    paths:
+      - 'sesion-4/**'
+      - '.github/workflows/sesion-4-tests.yml'
+
+# Si llega un nuevo push al mismo PR, se cancela la ejecución anterior
+concurrency:
+  group: sesion-4-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: sesion-4
+
+jobs:
+  pruebas:
+    name: ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    # Kill del job completo si se queda pegado
+    timeout-minutes: 10
+
+    strategy:
+      # unit y e2e corren en paralelo (un job cada una);
+      # si una falla, GitHub cancela la otra de inmediato
+      fail-fast: true
+      matrix:
+        suite: [unit, e2e]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: sesion-4/pnpm-lock.yaml
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+        timeout-minutes: 5
+
+      # ---------- Unit (Vitest) ----------
+      # Secuencial: un archivo de test a la vez; se detiene en el primer fallo
+      - name: Pruebas unitarias
+        if: matrix.suite == 'unit'
+        run: pnpm vitest run --no-file-parallelism --bail=1
+        timeout-minutes: 5
+
+      # ---------- E2E (Playwright) ----------
+      - name: Instalar navegador Chromium
+        if: matrix.suite == 'e2e'
+        run: pnpm exec playwright install --with-deps chromium
+        timeout-minutes: 5
+
+      # Secuencial: un solo worker; se detiene en el primer fallo
+      - name: Pruebas e2e
+        if: matrix.suite == 'e2e'
+        run: pnpm exec playwright test --workers=1 --max-failures=1
+        timeout-minutes: 10
+        env:
+          CI: true
+
+      - name: Subir resultados de Playwright
+        if: matrix.suite == 'e2e' && failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: sesion-4/test-results/
+          retention-days: 7
+
+  # Check único para marcarlo como "required" en la protección de la rama:
+  # el botón de merge del PR se habilita solo cuando unit y e2e pasan.
+  aprobacion:
+    name: Pruebas OK
+    needs: pruebas
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: Verificar resultado de unit y e2e
+        run: |
+          if [ "${{ needs.pruebas.result }}" != "success" ]; then
+            echo "Las pruebas no pasaron (resultado: ${{ needs.pruebas.result }})"
+            exit 1
+          fi
+          echo "Unit y e2e pasaron: el PR puede aprobarse y mergearse"
