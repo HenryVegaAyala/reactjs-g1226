@@ -8,16 +8,22 @@ import { TarjetaOferta } from "./tarjeta-oferta";
 interface Props {
   pagina: Pagina<Oferta>;
   esPrimeraPagina: boolean;
+  /** Control que lleva cada tarjeta. */
+  accion?: (oferta: Oferta) => React.ReactNode;
 }
 
-export function ListaOfertas({ pagina: { items, nextCursor }, esPrimeraPagina }: Props) {
+export function ListaOfertas({
+  pagina: { items, nextCursor },
+  esPrimeraPagina,
+  accion,
+}: Props) {
   return (
     <>
       {items.length > 0 ? (
         <ul className="grid gap-4">
           {items.map((oferta) => (
             <li key={oferta.id}>
-              <TarjetaOferta oferta={oferta} />
+              <TarjetaOferta oferta={oferta} accion={accion?.(oferta)} />
             </li>
           ))}
         </ul>
@@ -53,7 +59,7 @@ export function EsqueletoListaOfertas() {
       <span className="sr-only">Cargando ofertas…</span>
       <div className="grid gap-4">
         {[1, 2, 3].map((n) => (
-          <Esqueleto key={n} className="h-34" />
+          <Esqueleto key={n} className="h-47" />
         ))}
       </div>
     </div>

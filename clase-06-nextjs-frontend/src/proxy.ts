@@ -36,6 +36,13 @@ export function proxy(request: NextRequest) {
   if (esArchivo) return NextResponse.next();
 
   const destino = request.nextUrl.clone();
+
+  // Los favoritos están en una cookie del sitio público: se piden allí y vuelven en la URL.
+  if (panel === "/postulante" && pathname === "/" && !request.nextUrl.searchParams.has("favoritos")) {
+    destino.pathname = "/postulante/favoritos";
+    return NextResponse.rewrite(destino);
+  }
+
   if (panel) {
     destino.pathname = pathname === "/" ? panel : `${panel}${pathname}`;
     return NextResponse.rewrite(destino);

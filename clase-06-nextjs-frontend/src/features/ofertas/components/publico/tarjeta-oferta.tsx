@@ -4,7 +4,13 @@ import { Tarjeta } from "@/shared/ui/tarjeta";
 import { MODALIDADES, formatearFecha, formatearSueldo } from "../../formato";
 import type { Oferta } from "../../types";
 
-export function TarjetaOferta({ oferta }: { oferta: Oferta }) {
+interface Props {
+  oferta: Oferta;
+  /** Control al pie de la tarjeta, por encima del enlace que la cubre. */
+  accion?: React.ReactNode;
+}
+
+export function TarjetaOferta({ oferta, accion }: Props) {
   return (
     <Tarjeta>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
@@ -25,6 +31,7 @@ export function TarjetaOferta({ oferta }: { oferta: Oferta }) {
           <p className="text-foreground/70">Publicada el {formatearFecha(oferta.publishedAt)}</p>
         )}
       </div>
+      {accion && <div className="relative z-10 mt-4 w-fit">{accion}</div>}
     </Tarjeta>
   );
 }

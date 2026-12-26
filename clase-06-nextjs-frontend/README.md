@@ -21,10 +21,12 @@ Los grupos de rutas (carpetas entre paréntesis) separan los layouts sin aparece
 | `(publico)` | `/` | Portada con las ofertas más recientes |
 | `(publico)` | `/trabajos` | Lista de ofertas publicadas |
 | — | `/api/visitas` | Contador de visitas: `POST` suma, `GET` transmite el total (SSE) |
+| — | `/api/webhooks/cache` | Webhook: `POST` limpia la caché de `postulante` o `trabajos` |
 | `(publico)` | `/trabajos/[id]` | Detalle de una oferta |
 | `(publico)` | `/ingresar` | Inicio de sesión |
 | `(publico)` | `/registro` | Registro de postulante |
 | `(postulante)` | `/postulante` | Mis postulaciones y su estado |
+| `(postulante)` | `/postulante/favoritos/eventos` | Transmite la lista de favoritos cuando cambia (SSE) |
 | `(postulante)` | `/postulante/perfil` | Datos personales, CV (URL) y habilidades |
 | `(postulante)` | `/postulante/ofertas/[id]/postular` | Formulario de postulación |
 | `(admin)` | `/admin` | Resumen |
@@ -75,6 +77,9 @@ Cada panel se abre solo desde su subdominio; `src/proxy.ts` elige el área segú
 | --- | --- | --- |
 | `(publico)` | `shared/ui/` | Propios: `Boton`, `Campo`, `Tarjeta`, `Etiqueta`, `Alerta`, `Esqueleto` |
 | `(publico)` | `features/ofertas/components/publico/` | Propios: `OfertasRecientes`, `TarjetaOferta`, `ListaOfertas`, `DetalleOferta` |
+| `(publico)` | `features/favoritos/components/publico/` | Propio: `BotonFavorito` |
+| `(postulante)` | `features/favoritos/components/panel/` | `FavoritosEnVivo` y `LimpiarUrl`, sin interfaz |
+| `(postulante)` | `features/ofertas/components/panel/` | `OfertasDesplegables` (`Collapse`, `Descriptions`) |
 | `(publico)` | `features/auth/components/publico/` | Propios: `FormularioIngreso`, `FormularioRegistro` |
 | `(postulante)` | `features/postulaciones/components/panel/` | `MisPostulaciones` (`Table`, `Tag`), `FormularioPostulacion` (`Form`, `Input`) |
 | `(postulante)` | `features/postulantes/components/panel/` | `FormularioPerfil` (`Form`, `Input`, `Select`) |
@@ -106,6 +111,7 @@ src/
 │   ├── ofertas/
 │   ├── postulaciones/
 │   ├── postulantes/
+│   ├── favoritos/        # Ofertas guardadas, en una cookie del sitio público
 │   └── visitas/          # Contador de la portada, en memoria
 ├── shared/
 │   ├── ui/               # Componentes propios con Tailwind (solo público)
@@ -175,6 +181,16 @@ El proyecto usa `cacheComponents`: los datos son dinámicos salvo que se indique
 La estrategia recomendada para cada página y cómo validarla están en [README-RENDERIZADO.md](README-RENDERIZADO.md).
 
 - **Ofertas públicas:** se guardan con `'use cache'` y la etiqueta `ofertas` (`cacheTag`). Se renuevan cada minuto (`cacheLife('minutes')`), por si cambian fuera de esta aplicación.
+- **Limpieza manual:** `http://admin.localhost:3000/` tiene botones que llaman a la Server Action `limpiarCache`. La etiqueta `ofertas` cubre todo y `ofertas-postulante`, solo las ofertas consultadas una a una.
+- **Limpieza por webhook:** otro sistema puede pedirla al dominio principal. Necesita `WEBHOOK_SECRET` en `.env.local`; `areas` admite `postulante` y `trabajos`:
+
+  ```bash
+  curl -X POST http://localhost:3000/api/webhooks/cache \
+    -H "Authorization: Bearer $WEBHOOK_SECRET" \
+    -H "Content-Type: application/json" \
+    -d '{"areas":["postulante","trabajos"]}'
+  ```
+
 - **Cambios del administrador:** cada acción sobre una oferta invalida esa etiqueta, y el área pública se actualiza.
 - **Datos con sesión:** no se guardan en la caché compartida. Se leen dentro de `<Suspense>`, con un estado de carga.
 
@@ -317,6 +333,7 @@ pnpm start:dev
 
 ```bash
 API_URL=http://localhost:3001
+WEBHOOK_SECRET=un-texto-largo-y-aleatorio   # opcional: activa el webhook de caché
 ```
 
 ```bash
