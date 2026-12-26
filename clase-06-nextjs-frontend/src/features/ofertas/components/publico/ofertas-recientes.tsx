@@ -14,7 +14,7 @@ export function OfertasRecientes({ ofertas }: { ofertas: Oferta[] }) {
         {ofertas.map((oferta) => (
           <li key={oferta.id}>
             <Link
-              href={`/ofertas/${oferta.id}`}
+              href={`/trabajos/${oferta.id}`}
               className="group grid gap-x-8 gap-y-2 py-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:grid-cols-[1fr_auto] sm:items-end"
             >
               <span className="min-w-0 wrap-anywhere">

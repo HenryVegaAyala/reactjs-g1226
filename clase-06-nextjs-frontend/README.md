@@ -20,7 +20,7 @@ Los grupos de rutas (carpetas entre paréntesis) separan los layouts sin aparece
 | --- | --- | --- |
 | `(publico)` | `/` | Portada con las ofertas más recientes |
 | `(publico)` | `/trabajos` | Lista de ofertas publicadas |
-| `(publico)` | `/ofertas/[id]` | Detalle de una oferta |
+| `(publico)` | `/trabajos/[id]` | Detalle de una oferta |
 | `(publico)` | `/ingresar` | Inicio de sesión |
 | `(publico)` | `/registro` | Registro de postulante |
 | `(postulante)` | `/postulante` | Mis postulaciones y su estado |

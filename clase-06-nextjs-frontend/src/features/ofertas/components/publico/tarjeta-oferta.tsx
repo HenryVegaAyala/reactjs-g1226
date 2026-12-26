@@ -10,7 +10,7 @@ export function TarjetaOferta({ oferta }: { oferta: Oferta }) {
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <h2 className="min-w-0 text-lg font-semibold wrap-anywhere">
           {/* `after` extiende el enlace a toda la tarjeta. */}
-          <Link href={`/ofertas/${oferta.id}`} className="after:absolute after:inset-0">
+          <Link href={`/trabajos/${oferta.id}`} className="after:absolute after:inset-0">
             {oferta.title}
           </Link>
         </h2>

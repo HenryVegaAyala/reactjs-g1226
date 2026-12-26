@@ -8,7 +8,7 @@ import {
   EsqueletoDetalleOferta,
 } from "@/features/ofertas/components/publico/detalle-oferta";
 
-type Props = PageProps<"/ofertas/[id]">;
+type Props = PageProps<"/trabajos/[id]">;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const oferta = await obtenerOfertaPublicada((await params).id);
