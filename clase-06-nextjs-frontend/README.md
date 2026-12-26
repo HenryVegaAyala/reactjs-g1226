@@ -22,6 +22,7 @@ Los grupos de rutas (carpetas entre paréntesis) separan los layouts sin aparece
 | `(publico)` | `/trabajos` | Lista de ofertas publicadas |
 | — | `/api/visitas` | Contador de visitas: `POST` suma, `GET` transmite el total (SSE) |
 | — | `/api/webhooks/cache` | Webhook: `POST` limpia la caché de `postulante` o `trabajos` |
+| `(publico)` y `(postulante)` | `/ofertas/eventos` | Avisa de cada limpieza de la caché (SSE) |
 | `(publico)` | `/trabajos/[id]` | Detalle de una oferta |
 | `(publico)` | `/ingresar` | Inicio de sesión |
 | `(publico)` | `/registro` | Registro de postulante |
@@ -191,6 +192,7 @@ La estrategia recomendada para cada página y cómo validarla están en [README-
     -d '{"areas":["postulante","trabajos"]}'
   ```
 
+- **Páginas abiertas:** cada limpieza se avisa por SSE (`/ofertas/eventos`) y `RecargarAlLimpiar` vuelve a pedir la página en todos los navegadores. Las pestañas ocultas se actualizan al volver a ellas.
 - **Cambios del administrador:** cada acción sobre una oferta invalida esa etiqueta, y el área pública se actualiza.
 - **Datos con sesión:** no se guardan en la caché compartida. Se leen dentro de `<Suspense>`, con un estado de carga.
 

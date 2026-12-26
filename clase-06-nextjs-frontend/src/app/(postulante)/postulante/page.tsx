@@ -5,6 +5,7 @@ import { esCanal } from "@/features/favoritos/canales";
 import { FavoritosEnVivo } from "@/features/favoritos/components/panel/favoritos-en-vivo";
 import { LimpiarUrl } from "@/features/favoritos/components/panel/limpiar-url";
 import { obtenerOfertaPublicada } from "@/features/ofertas/api";
+import { RecargarAlLimpiar } from "@/features/ofertas/components/recargar-al-limpiar";
 import { OfertasDesplegables } from "@/features/ofertas/components/panel/ofertas-desplegables";
 
 type Props = PageProps<"/postulante">;
@@ -26,8 +27,14 @@ export default function PaginaPostulante({ searchParams }: Props) {
 
 /** `proxy.ts` garantiza que `?favoritos=` llega con la lista del sitio público. */
 async function Favoritos({ searchParams }: Pick<Props, "searchParams">) {
-  const { favoritos, canal } = await searchParams;
+  const { favoritos, canal, version } = await searchParams;
   const ids = leerIds(typeof favoritos === "string" ? favoritos : undefined);
+  const lista = escribirIds(ids);
+  const canalValido = esCanal(canal) ? canal : null;
+  const destino = new URLSearchParams({
+    favoritos: lista,
+    ...(canalValido && { canal: canalValido }),
+  });
   // Cada oferta sale de `'use cache'`: solo se consulta la API si no está guardada.
   const resultados = await Promise.all(ids.map(obtenerOfertaPublicada));
   const ofertas = resultados.filter((oferta) => oferta !== null);
@@ -35,8 +42,9 @@ async function Favoritos({ searchParams }: Pick<Props, "searchParams">) {
 
   return (
     <>
-      <LimpiarUrl favoritos={escribirIds(ids)} />
-      {esCanal(canal) && <FavoritosEnVivo favoritos={escribirIds(ids)} canal={canal} />}
+      <LimpiarUrl favoritos={lista} version={typeof version === "string" ? version : undefined} />
+      {canalValido && <FavoritosEnVivo favoritos={lista} canal={canalValido} />}
+      <RecargarAlLimpiar destino={`/?${destino}`} />
       {ofertas.length > 0 ? (
         <OfertasDesplegables ofertas={ofertas} />
       ) : (

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
+import { RecargarAlLimpiar } from "@/features/ofertas/components/recargar-al-limpiar";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -33,6 +34,7 @@ export default function LayoutPublico({ children }: { children: React.ReactNode 
           </div>
         </header>
         <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-12">{children}</main>
+        <RecargarAlLimpiar />
       </body>
     </html>
   );

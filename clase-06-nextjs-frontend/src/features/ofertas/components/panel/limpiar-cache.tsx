@@ -1,7 +1,7 @@
 "use client";
 
 import { Alert, Button, Flex, Typography } from "antd";
-import { useState, useTransition } from "react";
+import { useState, useSyncExternalStore, useTransition } from "react";
 import { limpiarCache } from "../../actions";
 import { AREAS_CACHE, type AreaCache } from "../../cache";
 
@@ -11,12 +11,16 @@ const OPCIONES: { texto: string; areas: AreaCache[] }[] = [
   { texto: "Limpiar todo", areas: AREAS_CACHE },
 ];
 
+const sinSuscripcion = () => () => {};
+
 interface Resultado {
   tipo: "success" | "error";
   mensaje: string;
 }
 
 export function LimpiarCache() {
+  // Hasta que React carga, un clic se perdería sin avisar: los botones llegan desactivados.
+  const listo = useSyncExternalStore(sinSuscripcion, () => true, () => false);
   const [resultado, setResultado] = useState<Resultado | null>(null);
   const [enCurso, setEnCurso] = useState<string | null>(null);
   const [pendiente, iniciar] = useTransition();
@@ -44,15 +48,15 @@ export function LimpiarCache() {
   return (
     <Flex vertical gap={16}>
       <Typography.Text type="secondary">
-        La próxima visita volverá a consultar las ofertas. Limpiar trabajos incluye las ofertas
-        que ve el postulante.
+        Las páginas abiertas en cualquier navegador se actualizan solas. Limpiar trabajos incluye
+        las ofertas que ve el postulante.
       </Typography.Text>
       <Flex wrap gap={12}>
         {OPCIONES.map((opcion) => (
           <Button
             key={opcion.texto}
             loading={pendiente && enCurso === opcion.texto}
-            disabled={pendiente}
+            disabled={!listo || pendiente}
             onClick={() => limpiar(opcion)}
           >
             {opcion.texto}

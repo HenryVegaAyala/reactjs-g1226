@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
+import { avisarLimpieza } from "@/features/ofertas/avisos";
 import { AREAS_CACHE, ETIQUETAS, esAreaCache } from "@/features/ofertas/cache";
 
 /**
@@ -24,6 +25,7 @@ export async function POST(request: Request) {
 
   // `updateTag` solo existe en Server Actions; `expire: 0` tampoco sirve datos antiguos.
   areas.forEach((area) => revalidateTag(ETIQUETAS[area], { expire: 0 }));
+  avisarLimpieza();
   return Response.json({ limpiadas: areas });
 }
 
