@@ -32,12 +32,12 @@ export function ListaOfertas({ pagina: { items, nextCursor }, esPrimeraPagina }:
       {(nextCursor || !esPrimeraPagina) && (
         <nav aria-label="Páginas de ofertas" className="mt-8 flex flex-wrap items-center gap-6">
           {nextCursor && (
-            <BotonEnlace href={{ pathname: "/", query: { cursor: nextCursor } }}>
+            <BotonEnlace href={{ pathname: "/trabajos", query: { cursor: nextCursor } }}>
               Ver más ofertas
             </BotonEnlace>
           )}
           {!esPrimeraPagina && (
-            <Link href="/" className="font-medium underline underline-offset-4">
+            <Link href="/trabajos" className="font-medium underline underline-offset-4">
               Volver a las más recientes
             </Link>
           )}

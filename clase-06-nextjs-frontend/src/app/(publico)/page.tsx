@@ -1,27 +1,46 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { listarOfertasPublicadas } from "@/features/ofertas/api";
 import {
-  EsqueletoListaOfertas,
-  ListaOfertas,
-} from "@/features/ofertas/components/publico/lista-ofertas";
+  EsqueletoOfertasRecientes,
+  OfertasRecientes,
+} from "@/features/ofertas/components/publico/ofertas-recientes";
+import { BotonEnlace } from "@/shared/ui/boton";
 
-export default function PaginaInicio({ searchParams }: PageProps<"/">) {
+const RECIENTES = 4;
+
+export default function PaginaInicio() {
   return (
     <>
-      <h1 className="text-3xl font-semibold tracking-tight">Ofertas de trabajo</h1>
-      <div className="mt-8">
-        <Suspense fallback={<EsqueletoListaOfertas />}>
-          <Ofertas searchParams={searchParams} />
-        </Suspense>
-      </div>
+      <section className="pt-4 pb-16 sm:pt-12 sm:pb-24">
+        <h1 className="max-w-4xl text-5xl leading-[1.02] font-semibold tracking-tighter text-balance sm:text-7xl">
+          Encuentra trabajo con los datos claros
+        </h1>
+        <p className="mt-6 mb-8 max-w-xl text-lg leading-8 text-foreground/70">
+          Compara empresa, ubicación, modalidad y sueldo desde la lista, antes de abrir cada oferta.
+        </p>
+        <BotonEnlace href="/trabajos">Ver ofertas de trabajo</BotonEnlace>
+      </section>
+      <Suspense fallback={<EsqueletoOfertasRecientes cantidad={RECIENTES} />}>
+        <Recientes />
+      </Suspense>
     </>
   );
 }
 
-async function Ofertas({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
-  const { cursor } = await searchParams;
-  // `?cursor=a&cursor=b` llega como lista: se trata como si no hubiera cursor.
-  const actual = typeof cursor === "string" ? cursor : undefined;
-  const pagina = await listarOfertasPublicadas(actual);
-  return <ListaOfertas pagina={pagina} esPrimeraPagina={!actual} />;
+async function Recientes() {
+  // Se consulta al recibir la visita: compilar no depende de que la API esté disponible.
+  await connection();
+  const ofertas = await obtenerRecientes();
+  return ofertas.length > 0 ? <OfertasRecientes ofertas={ofertas} /> : null;
+}
+
+/** Si la API falla, la portada se muestra sin esta sección. */
+async function obtenerRecientes() {
+  try {
+    return (await listarOfertasPublicadas()).items.slice(0, RECIENTES);
+  } catch (error) {
+    console.error(error);
+    return [];
+  }
 }

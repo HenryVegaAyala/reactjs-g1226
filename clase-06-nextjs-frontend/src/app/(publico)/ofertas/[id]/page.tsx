@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default function PaginaOferta({ params }: Props) {
   return (
     <>
-      <Link href="/" className="mb-8 inline-block font-medium underline underline-offset-4">
+      <Link href="/trabajos" className="mb-8 inline-block font-medium underline underline-offset-4">
         Todas las ofertas
       </Link>
       <Suspense fallback={<EsqueletoDetalleOferta />}>

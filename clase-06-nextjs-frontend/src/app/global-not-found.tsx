@@ -13,7 +13,7 @@ export default function NoEncontradaGlobal() {
         <h1 className="text-3xl font-semibold tracking-tight">Página no encontrada</h1>
         <p className="mt-3 text-foreground/70">La dirección no existe o cambió de lugar.</p>
         {/* También se ve en los subdominios, donde "/" es el panel. */}
-        <a href={URL_PRINCIPAL} className="mt-6 font-medium underline underline-offset-4">
+        <a href={`${URL_PRINCIPAL}/trabajos`} className="mt-6 font-medium underline underline-offset-4">
           Ver ofertas de trabajo
         </a>
       </body>

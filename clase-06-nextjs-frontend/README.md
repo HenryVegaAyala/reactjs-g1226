@@ -18,7 +18,8 @@ Los grupos de rutas (carpetas entre paréntesis) separan los layouts sin aparece
 
 | Grupo | Ruta en `app` | Pantalla |
 | --- | --- | --- |
-| `(publico)` | `/` | Lista de ofertas publicadas |
+| `(publico)` | `/` | Portada con las ofertas más recientes |
+| `(publico)` | `/trabajos` | Lista de ofertas publicadas |
 | `(publico)` | `/ofertas/[id]` | Detalle de una oferta |
 | `(publico)` | `/ingresar` | Inicio de sesión |
 | `(publico)` | `/registro` | Registro de postulante |
@@ -72,7 +73,7 @@ Cada panel se abre solo desde su subdominio; `src/proxy.ts` elige el área segú
 | Grupo | Ubicación | Componentes |
 | --- | --- | --- |
 | `(publico)` | `shared/ui/` | Propios: `Boton`, `Campo`, `Tarjeta`, `Etiqueta`, `Alerta`, `Esqueleto` |
-| `(publico)` | `features/ofertas/components/publico/` | Propios: `TarjetaOferta`, `ListaOfertas`, `DetalleOferta` |
+| `(publico)` | `features/ofertas/components/publico/` | Propios: `OfertasRecientes`, `TarjetaOferta`, `ListaOfertas`, `DetalleOferta` |
 | `(publico)` | `features/auth/components/publico/` | Propios: `FormularioIngreso`, `FormularioRegistro` |
 | `(postulante)` | `features/postulaciones/components/panel/` | `MisPostulaciones` (`Table`, `Tag`), `FormularioPostulacion` (`Form`, `Input`) |
 | `(postulante)` | `features/postulantes/components/panel/` | `FormularioPerfil` (`Form`, `Input`, `Select`) |

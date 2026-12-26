@@ -22,7 +22,7 @@ export function MarcoPanel({ titulo, children }: Props) {
             </Typography.Text>
           </Flex>
           {/* El sitio público está en otro dominio: aquí "/" es el propio panel. */}
-          <a href={URL_PRINCIPAL} style={{ color: "#f9fafb" }}>
+          <a href={`${URL_PRINCIPAL}/trabajos`} style={{ color: "#f9fafb" }}>
             Ver ofertas
           </a>
         </Flex>
