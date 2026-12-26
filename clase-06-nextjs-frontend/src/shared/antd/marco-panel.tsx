@@ -2,7 +2,7 @@
 
 import { Flex, Layout, Typography } from "antd";
 import Image from "next/image";
-import Link from "next/link";
+import { URL_PRINCIPAL } from "@/shared/lib/dominios";
 
 interface Props {
   titulo: string;
@@ -21,10 +21,10 @@ export function MarcoPanel({ titulo, children }: Props) {
               {titulo}
             </Typography.Text>
           </Flex>
-          {/* Otro layout raíz: recarga la página, así que precargarla no sirve. */}
-          <Link href="/" prefetch={false} style={{ color: "#f9fafb" }}>
+          {/* El sitio público está en otro dominio: aquí "/" es el propio panel. */}
+          <a href={URL_PRINCIPAL} style={{ color: "#f9fafb" }}>
             Ver ofertas
-          </Link>
+          </a>
         </Flex>
       </Layout.Header>
       <Layout.Content style={{ padding: 24 }}>{children}</Layout.Content>

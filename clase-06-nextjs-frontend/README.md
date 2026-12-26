@@ -16,7 +16,7 @@ La aplicación tiene tres áreas, cada una con su propio layout y su propia tecn
 
 Los grupos de rutas (carpetas entre paréntesis) separan los layouts sin aparecer en la URL.
 
-| Grupo | URL | Pantalla |
+| Grupo | Ruta en `app` | Pantalla |
 | --- | --- | --- |
 | `(publico)` | `/` | Lista de ofertas publicadas |
 | `(publico)` | `/ofertas/[id]` | Detalle de una oferta |
@@ -29,6 +29,22 @@ Los grupos de rutas (carpetas entre paréntesis) separan los layouts sin aparece
 | `(admin)` | `/admin/ofertas` | Crear, editar, publicar, cerrar y eliminar ofertas |
 | `(admin)` | `/admin/ofertas/[id]` | Postulaciones de la oferta y cambio de estado |
 | `(admin)` | `/admin/postulantes` | Lista de postulantes |
+
+### Subdominios
+
+Cada panel se abre solo desde su subdominio; `src/proxy.ts` elige el área según el host:
+
+| Dirección | Muestra |
+| --- | --- |
+| `http://localhost:3000/` | Área pública |
+| `http://admin.localhost:3000/` | `/admin` (`/ofertas` muestra `/admin/ofertas`) |
+| `http://postulante.localhost:3000/` | `/postulante` (`/perfil` muestra `/postulante/perfil`) |
+| `/admin` o `/postulante` en el dominio principal | 404 |
+| Cualquier otro subdominio, incluido `www` | 404 |
+
+- Dentro de un panel, los enlaces no llevan el prefijo: `/ofertas`, no `/admin/ofertas`. Para ir al área pública se usa `URL_PRINCIPAL`, de `shared/lib/dominios.ts`.
+- `NEXT_PUBLIC_URL_PRINCIPAL` define el dominio principal (por defecto, `http://localhost:3000`). En producción debe estar definida **antes** de `pnpm build`, por ejemplo `https://midominio.com`, y el DNS y el certificado deben cubrir los dos subdominios.
+- El subdominio no protege los paneles: el permiso se comprueba aparte (ver [Sesión y roles](#sesión-y-roles)).
 
 ## Interfaz por grupo
 
@@ -93,7 +109,7 @@ src/
 │   ├── antd/             # ProveedorAntd y tema (solo paneles)
 │   ├── pwa/              # Registro del service worker (los tres grupos)
 │   └── lib/              # Cliente HTTP y utilidades, sin interfaz
-└── proxy.ts              # Redirecciones según la sesión
+└── proxy.ts              # Subdominios y, más adelante, redirecciones según la sesión
 ```
 
 Cada feature sigue la misma estructura y solo crea las carpetas que necesita:
