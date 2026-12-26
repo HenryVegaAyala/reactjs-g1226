@@ -5,6 +5,7 @@ import {
   EsqueletoOfertasRecientes,
   OfertasRecientes,
 } from "@/features/ofertas/components/publico/ofertas-recientes";
+import { ContadorVisitas } from "@/features/visitas/components/publico/contador-visitas";
 import { BotonEnlace } from "@/shared/ui/boton";
 
 const RECIENTES = 4;
@@ -20,6 +21,7 @@ export default function PaginaInicio() {
           Compara empresa, ubicación, modalidad y sueldo desde la lista, antes de abrir cada oferta.
         </p>
         <BotonEnlace href="/trabajos">Ver ofertas de trabajo</BotonEnlace>
+        <ContadorVisitas />
       </section>
       <Suspense fallback={<EsqueletoOfertasRecientes cantidad={RECIENTES} />}>
         <Recientes />

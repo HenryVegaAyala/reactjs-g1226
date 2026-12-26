@@ -20,6 +20,7 @@ Los grupos de rutas (carpetas entre paréntesis) separan los layouts sin aparece
 | --- | --- | --- |
 | `(publico)` | `/` | Portada con las ofertas más recientes |
 | `(publico)` | `/trabajos` | Lista de ofertas publicadas |
+| — | `/api/visitas` | Contador de visitas: `POST` suma, `GET` transmite el total (SSE) |
 | `(publico)` | `/trabajos/[id]` | Detalle de una oferta |
 | `(publico)` | `/ingresar` | Inicio de sesión |
 | `(publico)` | `/registro` | Registro de postulante |
@@ -104,7 +105,8 @@ src/
 │   ├── auth/
 │   ├── ofertas/
 │   ├── postulaciones/
-│   └── postulantes/
+│   ├── postulantes/
+│   └── visitas/          # Contador de la portada, en memoria
 ├── shared/
 │   ├── ui/               # Componentes propios con Tailwind (solo público)
 │   ├── antd/             # ProveedorAntd y tema (solo paneles)
@@ -169,6 +171,8 @@ Además:
 ## Caché y renderizado
 
 El proyecto usa `cacheComponents`: los datos son dinámicos salvo que se indique lo contrario.
+
+La estrategia recomendada para cada página y cómo validarla están en [README-RENDERIZADO.md](README-RENDERIZADO.md).
 
 - **Ofertas públicas:** se guardan con `'use cache'` y la etiqueta `ofertas` (`cacheTag`). Se renuevan cada minuto (`cacheLife('minutes')`), por si cambian fuera de esta aplicación.
 - **Cambios del administrador:** cada acción sobre una oferta invalida esa etiqueta, y el área pública se actualiza.
