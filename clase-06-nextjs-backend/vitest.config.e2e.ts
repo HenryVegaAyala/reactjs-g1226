@@ -1,4 +1,7 @@
+import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
+
+const env = loadEnv('test', import.meta.dirname, 'MONGODB_');
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
@@ -6,5 +9,9 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.e2e-spec.ts'],
+    // Tests never use the MONGODB_URI database.
+    env: {
+      MONGODB_URI: env.MONGODB_URI_TEST ?? 'mongodb://localhost:27017/ats_e2e',
+    },
   },
 });

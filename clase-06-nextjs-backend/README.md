@@ -25,6 +25,22 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+## ATS API (MongoDB)
+
+1. Copy `.env.example` to `.env` and set `MONGODB_URI`.
+2. Load the initial data with `pnpm seed`. It can be run again: it only creates what is missing. Run it before `start:dev`, because it rebuilds `dist`.
+3. Start the API with `pnpm start:dev`.
+
+| Resource | Endpoints |
+| --- | --- |
+| Candidates | `POST /candidates`, `GET /candidates`, `GET`, `PATCH` and `DELETE /candidates/:id` |
+| Jobs | `POST /jobs` (creates a draft), `GET /jobs?status=`, `GET`, `PATCH` and `DELETE /jobs/:id`, `POST /jobs/:id/publish`, `POST /jobs/:id/close` |
+| Applications | `POST /applications` (`candidateId`, `jobId`, `message`), `GET /applications?jobId=&candidateId=&status=`, `GET` and `DELETE /applications/:id`, `PATCH /applications/:id/status` |
+
+Lists accept `limit` (1 to 100) and `cursor` (the previous page's `nextCursor`).
+
+`pnpm test:e2e` needs MongoDB and uses the `ats_e2e` database, not the one in `MONGODB_URI`; change it with `MONGODB_URI_TEST`.
+
 ## Project setup
 
 ```bash

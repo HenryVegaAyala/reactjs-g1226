@@ -1,3 +1,7 @@
 allowBuilds:
   sharp: false
   unrs-resolver: false
+# antd y AntdRegistry deben compartir una sola copia; si no, los estilos no llegan al HTML
+# del servidor. Debe coincidir con la versión que pide antd.
+overrides:
+  '@ant-design/cssinjs': ~2.1.2
