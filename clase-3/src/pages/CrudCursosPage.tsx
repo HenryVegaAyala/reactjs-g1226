@@ -16,7 +16,7 @@ export function CrudCursosPage() {
     // Al retornar la promesa, la mutación sigue "pending" hasta que la tabla se actualiza.
     const refrescarTabla = () => {
         console.log("Refrescando tabla de cursos...");
-        queryClient.invalidateQueries({ queryKey: misCursosQueryOptions.queryKey });
+        return queryClient.invalidateQueries({ queryKey: misCursosQueryOptions.queryKey });
     }
 
     const mostrarError = (err: Error) => {

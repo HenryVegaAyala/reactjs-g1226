@@ -9,6 +9,9 @@ export const envSchema = z.object({
       /^mongodb(\+srv)?:\/\/.+/,
       'Must be a mongodb:// or mongodb+srv:// URI',
     ),
+  // Optional: without both, changing a job does not clear the web app's cache.
+  CACHE_WEBHOOK_URL: z.url().optional(),
+  WEBHOOK_SECRET: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

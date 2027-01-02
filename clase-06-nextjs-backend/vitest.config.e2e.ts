@@ -12,6 +12,8 @@ export default defineConfig({
     // Tests never use the MONGODB_URI database.
     env: {
       MONGODB_URI: env.MONGODB_URI_TEST ?? 'mongodb://localhost:27017/ats_e2e',
+      // Nor do they clear the cache of a web app that is running.
+      WEBHOOK_SECRET: '',
     },
   },
 });

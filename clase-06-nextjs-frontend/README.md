@@ -193,7 +193,7 @@ La estrategia recomendada para cada página y cómo validarla están en [README-
   ```
 
 - **Páginas abiertas:** cada limpieza se avisa por SSE (`/ofertas/eventos`) y `RecargarAlLimpiar` vuelve a pedir la página en todos los navegadores. Las pestañas ocultas se actualizan al volver a ellas.
-- **Cambios del administrador:** cada acción sobre una oferta invalida esa etiqueta, y el área pública se actualiza.
+- **Cambios en las ofertas:** al editar, publicar, cerrar o eliminar una oferta, el backend llama a ese webhook y el área pública se actualiza. Necesita `CACHE_WEBHOOK_URL` y el mismo `WEBHOOK_SECRET` en su `.env`.
 - **Datos con sesión:** no se guardan en la caché compartida. Se leen dentro de `<Suspense>`, con un estado de carga.
 
 ## PWA: instalación y configuración

@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model, QueryFilter } from 'mongoose';
+import { PublicCacheService } from '../cache/public-cache.service.js';
 import { paginate, type Page } from '../common/pagination.js';
 import { Application } from '../applications/application.schema.js';
 import { Job, type JobStatus, type JobDocument } from './job.schema.js';
@@ -16,8 +17,10 @@ export class JobsService {
     @InjectModel(Job.name) private readonly jobs: Model<Job>,
     @InjectModel(Application.name)
     private readonly applications: Model<Application>,
+    private readonly publicCache: PublicCacheService,
   ) {}
 
+  /** Creates a draft. Drafts are not public, so there is no cache to clear. */
   create(dto: CreateJobDto): Promise<JobDocument> {
     return this.jobs.create(dto);
   }
@@ -47,7 +50,9 @@ export class JobsService {
       { $set: changes },
       { returnDocument: 'after', runValidators: true },
     );
-    return job ?? notFound();
+    if (!job) notFound();
+    void this.publicCache.invalidateJobs();
+    return job;
   }
 
   /** Publishes a draft or reopens a closed job. */
@@ -70,6 +75,7 @@ export class JobsService {
     }
     const { deletedCount } = await this.jobs.deleteOne({ _id: id });
     if (deletedCount === 0) notFound();
+    void this.publicCache.invalidateJobs();
   }
 
   // The source status is part of the filter, so the transition is atomic.
@@ -83,7 +89,10 @@ export class JobsService {
       { $set: changes },
       { returnDocument: 'after' },
     );
-    if (job) return job;
+    if (job) {
+      void this.publicCache.invalidateJobs();
+      return job;
+    }
     const current = await this.findOne(id);
     throw new ConflictException(
       `A ${current.status} job cannot become ${changes.status}`,

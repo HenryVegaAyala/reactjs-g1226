@@ -39,6 +39,8 @@
 
 Lists accept `limit` (1 to 100) and `cursor` (the previous page's `nextCursor`).
 
+Updating, publishing, closing or deleting a job clears the Next.js cache through its webhook. Set `CACHE_WEBHOOK_URL` and `WEBHOOK_SECRET` (the same value as in the web app) to turn it on.
+
 `pnpm test:e2e` needs MongoDB and uses the `ats_e2e` database, not the one in `MONGODB_URI`; change it with `MONGODB_URI_TEST`.
 
 ## Project setup

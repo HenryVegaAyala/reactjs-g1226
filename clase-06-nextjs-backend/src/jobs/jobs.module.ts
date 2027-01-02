@@ -4,6 +4,7 @@ import {
   Application,
   ApplicationSchema,
 } from '../applications/application.schema.js';
+import { PublicCacheService } from '../cache/public-cache.service.js';
 import { Job, JobSchema } from './job.schema.js';
 import { JobsController } from './jobs.controller.js';
 import { JobsService } from './jobs.service.js';
@@ -16,6 +17,6 @@ import { JobsService } from './jobs.service.js';
     ]),
   ],
   controllers: [JobsController],
-  providers: [JobsService],
+  providers: [JobsService, PublicCacheService],
 })
 export class JobsModule {}
